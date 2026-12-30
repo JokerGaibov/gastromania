@@ -1,0 +1,70 @@
+# API-домен Supabase: ${API_DOMAIN}
+# Наружу открыты только три сервиса, которые нужны сайту. Studio, Edge
+# Functions (их вызывает база изнутри сети), Realtime и pg-meta снаружи
+# недоступны: Studio открывается только через SSH-туннель к порту шлюза.
+server {
+    listen 80;
+    server_name ${API_DOMAIN};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${API_DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${API_DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${API_DOMAIN}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+
+    # Загрузка фото в Storage: лимит бакетов 5 МБ (миграция 20260912100000)
+    # плюс служебные поля multipart.
+    client_max_body_size 6m;
+
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $sb_upstream http://${SUPABASE_GATEWAY_UPSTREAM};
+
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 60s;
+
+    gzip on;
+    gzip_types application/json;
+
+    # Вход, регистрация, письма: строже остального.
+    location /auth/v1/ {
+        limit_req zone=auth burst=10 nodelay;
+        proxy_pass $sb_upstream;
+    }
+
+    location /rest/v1/ {
+        limit_req zone=api burst=100 nodelay;
+        proxy_pass $sb_upstream;
+    }
+
+    location /storage/v1/ {
+        limit_req zone=api burst=100 nodelay;
+        proxy_pass $sb_upstream;
+    }
+
+    # Всё остальное (в т.ч. панель Studio в корне) снаружи не отдаём.
+    location / {
+        return 404;
+    }
+}

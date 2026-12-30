@@ -1,0 +1,34 @@
+# Контекст сборки Docker: только то, что нужно для `next build`.
+# Секреты и локальные значения НЕ попадают в образ.
+
+# git и зависимости (ставятся внутри образа через npm ci)
+.git
+node_modules
+.next
+*.tsbuildinfo
+next-env.d.ts
+
+# секреты и локальное окружение — ни в каком виде
+.env
+.env.*
+!.env.example
+deploy/env
+deploy/backup/*.key
+deploy/backup/*.pass
+
+# не нужно для сборки приложения
+supabase
+scripts
+docs
+deploy
+Dockerfile
+.dockerignore
+docker-compose*.yml
+*.md
+.vercel
+.DS_Store
+npm-debug.log*
+
+# тяжёлые исходники медиа (в образ идёт только public/)
+видео для сайта
+Фото_Эрдюган_Дайи

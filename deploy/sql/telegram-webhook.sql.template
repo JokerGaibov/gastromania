@@ -1,0 +1,54 @@
+-- Telegram-уведомление о новой брони для НОВОГО окружения (self-hosted).
+--
+-- Почему это отдельный шаблон, а не правка миграции: историческая миграция
+-- 20260822090000 уже применена к боевому проекту и должна остаться
+-- неизменной. В ней зашиты адрес облачного проекта и anon JWT, подписанный
+-- секретом ТОГО проекта; на новом стеке (другой JWT_SECRET) этот токен не
+-- пройдёт проверку Edge Function. Поэтому после применения всех миграций на
+-- новой базе функция пересоздаётся с адресом и ключом нового окружения.
+--
+-- Тело функции и триггер совпадают с миграцией; меняются только url и ключ.
+-- Подстановка значений: deploy/scripts/render-sql.sh. Файл с результатом
+-- содержит ключ anon (публичный по замыслу, но всё равно не коммитить).
+--
+--   __TELEGRAM_NOTIFY_URL__  внутри сети Docker, например
+--                            http://kong:8000/functions/v1/telegram-notify
+--                            (база и шлюз в одной сети: наружу не выходим)
+--   __TELEGRAM_NOTIFY_JWT__  ANON_KEY нового стека
+--
+-- Секреты бота (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID) задаются НЕ здесь, а
+-- переменными окружения контейнера Edge Functions.
+
+create extension if not exists pg_net;
+
+create or replace function public.notify_telegram_on_reservation()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  perform net.http_post(
+    url := '__TELEGRAM_NOTIFY_URL__',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', 'Bearer __TELEGRAM_NOTIFY_JWT__'
+    ),
+    body := jsonb_build_object(
+      'type', 'INSERT',
+      'table', TG_TABLE_NAME,
+      'schema', TG_TABLE_SCHEMA,
+      'record', to_jsonb(NEW),
+      'old_record', null
+    )
+  );
+  return NEW;
+end;
+$$;
+
+drop trigger if exists reservations_telegram_notify on public.reservations;
+
+create trigger reservations_telegram_notify
+after insert on public.reservations
+for each row
+execute function public.notify_telegram_on_reservation();

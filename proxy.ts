@@ -54,5 +54,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // api/health — проверка состояния для Docker и мониторинга: сессии там нет,
+  // а лишний запрос к Auth на каждую проверку не нужен.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/health).*)"],
 };

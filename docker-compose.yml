@@ -1,0 +1,119 @@
+# Gastromania: приложение (Next.js) и Nginx. ЧЕРНОВИК, ни разу не запускался.
+#
+# Здесь НЕТ самого Supabase: он ставится отдельно из официального
+# docker-compose Supabase (см. docs/yandex-cloud-migration.md, раздел 5),
+# потому что его состав и версии меняются, а копия в этом репозитории быстро
+# устарела бы. Связь с ним:
+#   • одна ВМ  — добавьте deploy/compose/single-vm.yml (общая сеть Docker);
+#   • две ВМ   — приложение ходит на API по публичному адресу, а на ВМ данных
+#                запускается deploy/compose/data-vm.yml.
+#
+# Запуск (после deploy/scripts/init-tls.sh, см. deploy/README.md):
+#   docker compose --env-file deploy/env/app.env up -d --build
+#   (одна ВМ) docker compose --env-file deploy/env/app.env \
+#               -f docker-compose.yml -f deploy/compose/single-vm.yml up -d --build
+#
+# Зависимости от облака отсутствуют: только образы Docker Hub и переменные.
+
+name: gastromania
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?задайте в deploy/env/app.env}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?задайте в deploy/env/app.env}
+        IMAGE_EXTRA_ORIGINS: ${IMAGE_EXTRA_ORIGINS:-}
+        APP_VERSION: ${APP_VERSION:-}
+    # Образ можно собрать на CI/ноутбуке, отправить в любой реестр (Yandex
+    # Container Registry, GitHub, Selectel...) и на сервере только скачать:
+    # тогда задайте APP_IMAGE и используйте `up -d` без --build.
+    image: ${APP_IMAGE:-gastromania-app:local}
+    env_file:
+      - deploy/env/app.env
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    mem_limit: ${APP_MEM_LIMIT:-2g}
+    cpus: ${APP_CPUS:-2}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      # Кеш оптимизированных картинок (/_next/image) и страниц. Без тома кеш
+      # теряется при каждом пересоздании контейнера, и ~110 фото по ~1 МБ
+      # из iiko оптимизируются заново.
+      - next_cache:/app/.next/cache
+    networks:
+      - internal
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  nginx:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      # Подставляются в *.template официальным образом nginx (envsubst
+      # трогает только заданные переменные, поэтому $host и т.п. не страдают).
+      APP_DOMAIN: ${APP_DOMAIN:?задайте в deploy/env/app.env}
+      API_DOMAIN: ${API_DOMAIN:-}
+      SUPABASE_GATEWAY_UPSTREAM: ${SUPABASE_GATEWAY_UPSTREAM:-kong:8000}
+    volumes:
+      - ./deploy/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/nginx/templates/00-common.conf.template:/etc/nginx/templates/00-common.conf.template:ro
+      - ./deploy/nginx/templates/app.conf.template:/etc/nginx/templates/app.conf.template:ro
+      - letsencrypt:/etc/letsencrypt:ro
+      - certbot_webroot:/var/www/certbot:ro
+      - nginx_cache:/var/cache/nginx/static
+    # Раз в 6 часов перечитываем сертификаты (после продления certbot).
+    command:
+      - /bin/sh
+      - -c
+      - 'while :; do sleep 6h & wait $${!}; nginx -s reload; done & exec nginx -g "daemon off;"'
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - internal
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  # Продление сертификатов Let's Encrypt (HTTP-01, через общий webroot).
+  # Первый выпуск делает deploy/scripts/init-tls.sh до запуска nginx.
+  certbot:
+    image: ${CERTBOT_IMAGE:-certbot/certbot:v3.3.0}
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done'
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - certbot_webroot:/var/www/certbot
+    networks:
+      - internal
+
+volumes:
+  next_cache:
+  letsencrypt:
+  certbot_webroot:
+  nginx_cache:
+
+networks:
+  internal:

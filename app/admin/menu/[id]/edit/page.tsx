@@ -23,11 +23,15 @@ export default async function EditMenuItemPage({ params }: { params: Promise<{ i
 
   const { data: item } = await supabase
     .from("menu_items")
-    .select("id, name, description, price, category, image_url, is_active, available_for_delivery, sort_order")
+    .select("id, name, description, price, category, image_url, is_active, available_for_delivery, sort_order, source")
     .eq("id", id)
     .single();
 
   if (!item) notFound();
+
+  // Блюдо из iiko на сайте не редактируется (название, цена, фото, описание
+  // и стоп-лист — данные iiko). Локальные настройки доступны в списке меню.
+  if (item.source === "iiko") redirect("/admin/menu");
 
   const boundUpdate = updateMenuItem.bind(null, id);
 

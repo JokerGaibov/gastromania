@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
 import Footer from "../components/Footer";
-import DeliveryMenuGrid from "./DeliveryMenuGrid";
+import DeliveryMenuGrid, { type DeliveryMenuCategory } from "./DeliveryMenuGrid";
+import { getPublicMenu } from "@/lib/menu/public";
 import CartBar from "./CartBar";
 import PublicHeader from "../components/PublicHeader";
 import { getPublicNavState } from "@/lib/auth/publicNav";
@@ -14,28 +15,57 @@ export const metadata: Metadata = pageMetadata({
   path: "/delivery",
 });
 
+
+type ServerSupabase = Awaited<ReturnType<typeof createClient>>;
+
+// Каталог доставки — это то же меню, что и на /menu (одна база блюд,
+// которую синхронизирует iiko), отфильтрованное по доставке. В заказ идут
+// только блюда, которые есть в наличии (не в стоп-листе iiko) и помечены
+// доступными для доставки; серверная проверка при оформлении (create_order)
+// остаётся последней инстанцией и перепроверяет цену и доступность.
+//
+// Если меню iiko в базе ещё не синхронизировано (миграция не применена или
+// первая синхронизация не выполнялась), показываем прежний каталог из
+// menu_items, чтобы работающая доставка не пропала до первого импорта.
+async function loadDeliveryCatalog(
+  supabase: ServerSupabase
+): Promise<{ categories: DeliveryMenuCategory[]; error: boolean }> {
+  const result = await getPublicMenu();
+  if (result.ok && result.menu.categories.length > 0) {
+    const categories = result.menu.categories
+      .map((c) => ({
+        id: c.id,
+        name: c.name,
+        items: c.items.filter((i) => i.available && i.available_for_delivery),
+      }))
+      .filter((c) => c.items.length > 0);
+    return { categories, error: false };
+  }
+
+  const { data, error } = await supabase
+    .from("menu_items")
+    .select("id, name, description, price, image_url")
+    .eq("available_for_delivery", true)
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
+  if (error) return { categories: [], error: true };
+  return { categories: data && data.length > 0 ? [{ id: "all", name: "Меню", items: data }] : [], error: false };
+}
+
 export default async function DeliveryPage() {
   const nav = await getPublicNavState();
   const supabase = await createClient();
 
-  const [{ data: items, error }, { data: settings }] = await Promise.all([
-    // Категория блюда («узбекский», «фирменные блюда», десерты…) больше
-    // не решает, возим ли мы его — за это отвечает отдельный флаг
-    // available_for_delivery (20260923100000). is_active остаётся
-    // стоп-листом и сильнее флага: снятое с продажи блюдо здесь не
-    // появится, даже если оно помечено доступным для доставки.
-    supabase
-      .from("menu_items")
-      .select("id, name, description, price, image_url")
-      .eq("available_for_delivery", true)
-      .eq("is_active", true)
-      .order("sort_order", { ascending: true }),
+  const [catalog, { data: settings }] = await Promise.all([
+    loadDeliveryCatalog(supabase),
     supabase
       .from("delivery_settings")
       .select("is_delivery_enabled, min_order_amount, delivery_fee, free_delivery_from, zones")
       .eq("id", 1)
       .single(),
   ]);
+  const { categories, error } = catalog;
+  const hasItems = categories.some((c) => c.items.length > 0);
 
   const deliveryEnabled = settings?.is_delivery_enabled ?? true;
   const zones = Array.isArray(settings?.zones) ? (settings!.zones as string[]) : [];
@@ -73,11 +103,11 @@ export default async function DeliveryPage() {
             <p className="text-[#B3564A] text-sm font-body">Не удалось загрузить меню. Обновите страницу.</p>
           )}
 
-          {!error && (items ?? []).length === 0 && (
+          {!error && !hasItems && (
             <p className="text-[#0A0A0A]/45 text-sm font-body">Меню на доставку скоро появится.</p>
           )}
 
-          {!error && deliveryEnabled && (items ?? []).length > 0 && <DeliveryMenuGrid items={items!} />}
+          {!error && deliveryEnabled && hasItems && <DeliveryMenuGrid categories={categories} />}
         </div>
       </main>
       <Footer />

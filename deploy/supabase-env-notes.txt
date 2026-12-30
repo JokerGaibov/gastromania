@@ -1,0 +1,42 @@
+Переменные стека Supabase (файл .env рядом с официальным docker-compose).
+
+Отправная точка — docker/.env.example из выбранной версии репозитория
+supabase/supabase (она может отличаться от списка ниже!). Здесь только то, что
+нужно заменить для Gastromania. Значений здесь нет и быть не должно.
+
+Генерация секретов: deploy/scripts/gen-secrets.sh (пишет в файл, на экран
+значения не выводит).
+
+  POSTGRES_PASSWORD        пароль Postgres
+  JWT_SECRET               секрет подписи JWT (новый, не из облачного проекта!)
+  ANON_KEY                 JWT роли anon, подписанный JWT_SECRET
+  SERVICE_ROLE_KEY         JWT роли service_role, подписанный JWT_SECRET
+  SECRET_KEY_BASE          ключ Realtime/Supavisor (если сервисы оставлены)
+  VAULT_ENC_KEY            ключ Vault/Supavisor
+  PG_META_CRYPTO_KEY       ключ pg-meta
+  DASHBOARD_USERNAME       логин Studio (шлюз)
+  DASHBOARD_PASSWORD       пароль Studio
+
+  SITE_URL                 https://<APP_DOMAIN> (адрес сайта: ссылки в письмах)
+  API_EXTERNAL_URL         https://<API_DOMAIN>
+  SUPABASE_PUBLIC_URL      https://<API_DOMAIN>
+  ADDITIONAL_REDIRECT_URLS https://<APP_DOMAIN>/auth/confirm и т.п.
+
+  SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS
+  SMTP_ADMIN_EMAIL / SMTP_SENDER_NAME
+                           без SMTP письма подтверждения и сброса пароля
+                           не уйдут (сайт использует signUp, verifyOtp,
+                           resetPasswordForEmail)
+  ENABLE_EMAIL_AUTOCONFIRM оставить как в облачном проекте (поведение
+                           регистрации не должно измениться)
+
+  TELEGRAM_BOT_TOKEN       секреты Edge Function telegram-notify. В
+  TELEGRAM_CHAT_ID         self-hosted их передают переменными окружения
+                           контейнера functions (а не `supabase secrets set`)
+
+Что обязательно проверить в compose выбранной версии:
+  • порты Postgres/Supavisor (5432, 6543) и Studio не опубликованы наружу;
+    привязка только к 127.0.0.1 или без публикации;
+  • шлюз опубликован только на 127.0.0.1 (наружу его отдаёт nginx);
+  • Realtime и Analytics отключены, если не нужны (сайт их не использует);
+  • каталоги томов (БД, Storage, функции) лежат на ОТДЕЛЬНОМ диске данных.

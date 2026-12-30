@@ -37,6 +37,12 @@ yarn-error.log*
 # vercel
 .vercel
 
+# боевые значения для развёртывания в Docker (шаблоны *.example остаются в git)
+deploy/env/*
+!deploy/env/*.example
+deploy/backup/*.key
+deploy/backup/*.pass
+
 # supabase CLI local link cache
 supabase/.temp/
 

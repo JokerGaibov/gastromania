@@ -79,7 +79,13 @@ export default async function AdminHomePage() {
       .gte("reserved_at", todayStart)
       .lt("reserved_at", todayEnd),
     supabase.from("menu_items").select("id", { count: "exact", head: true }).eq("is_active", true),
-    supabase.from("menu_items").select("id", { count: "exact", head: true }).eq("is_active", false),
+    // «Стоп-лист» — блюда, которые есть в меню, но недоступны. Позиции,
+    // убранные из внешнего меню iiko (iiko_in_menu = false), сюда не входят.
+    supabase
+      .from("menu_items")
+      .select("id", { count: "exact", head: true })
+      .eq("is_active", false)
+      .eq("iiko_in_menu", true),
     supabase
       .from("promotions")
       .select("id", { count: "exact", head: true })

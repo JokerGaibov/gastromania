@@ -1,0 +1,10 @@
+# Расписание резервного копирования (crontab пользователя, имеющего доступ к
+# docker; подставьте путь к проекту). Время UTC (Москва = UTC+3).
+#
+# База: каждые 6 часов (RPO не хуже 6 часов; точнее даст непрерывная
+# архивация WAL — второй этап, см. docs).
+15 */6 * * *  /opt/gastromania/app/deploy/backup/backup.sh db   >> /var/log/gastromania-backup.log 2>&1
+# База + файлы Storage + конфигурация: раз в сутки в 00:30 UTC (03:30 МСК)
+30 0 * * *    /opt/gastromania/app/deploy/backup/backup.sh full >> /var/log/gastromania-backup.log 2>&1
+# Проверка восстановления: раз в неделю, воскресенье 02:00 UTC
+0 2 * * 0     /opt/gastromania/app/deploy/backup/restore-verify.sh >> /var/log/gastromania-restore-verify.log 2>&1

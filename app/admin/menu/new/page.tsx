@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { canAccessAdminPanel } from "@/lib/auth/roles";
-import MenuItemForm from "../MenuItemForm";
-import { createMenuItem } from "../actions";
 
 export const metadata: Metadata = {
   title: "Новое блюдо — Gastromania",
@@ -20,13 +18,9 @@ export default async function NewMenuItemPage() {
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   if (!canAccessAdminPanel(profile?.role)) redirect("/admin");
 
-  return (
-    <div>
-      <span className="label-refined text-[#8C7355] block mb-2">Меню</span>
-      <h1 className="heading-editorial text-[#0A0A0A] mb-8" style={{ fontSize: "clamp(1.75rem,3vw,2.25rem)" }}>
-        Новое блюдо
-      </h1>
-      <MenuItemForm onSubmit={createMenuItem} submitLabel="Добавить блюдо" />
-    </div>
-  );
+  // Меню ведётся в iiko: новые блюда создаются там и приходят на сайт при
+  // синхронизации. Ручное создание на сайте отключено, чтобы не плодить
+  // вторую, расходящуюся копию меню. Сама форма и действие сохранены для
+  // прежних блюд, но входа в неё из админки больше нет.
+  redirect("/admin/menu");
 }

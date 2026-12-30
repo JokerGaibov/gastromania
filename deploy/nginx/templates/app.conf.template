@@ -1,0 +1,75 @@
+# Домен сайта: ${APP_DOMAIN}
+server {
+    listen 80;
+    server_name ${APP_DOMAIN};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${APP_DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${APP_DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${APP_DOMAIN}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    # HSTS без includeSubDomains и preload: их включают осознанно позже,
+    # когда все поддомены гарантированно работают по HTTPS.
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+
+    # Server Actions и формы небольшие; загрузка фото идёт напрямую в Storage.
+    client_max_body_size 2m;
+
+    # Docker-DNS: адрес приложения определяется при запросе, поэтому nginx
+    # не падает при старте и переживает пересоздание контейнера app.
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $app_upstream http://app:3000;
+
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+    proxy_read_timeout 60s;
+
+    # Неизменяемая статика: из кеша nginx.
+    location ~ ^/(_next/static|videos|chef)/ {
+        proxy_pass $app_upstream;
+        proxy_cache static_cache;
+        proxy_cache_valid 200 7d;
+        proxy_cache_lock on;
+        add_header X-Cache-Status $upstream_cache_status;
+    }
+
+    # Страницы: потоковая отдача (loading.tsx, Suspense) требует отключить
+    # буферизацию — документация Next.js, «Streaming and Suspense».
+    location / {
+        limit_req zone=site burst=60 nodelay;
+        proxy_pass $app_upstream;
+        proxy_buffering off;
+    }
+
+    # Расписание iiko ходит сюда изнутри сети; снаружи доступ закрыт секретом
+    # CRON_SECRET в самом приложении. Дополнительно режем частоту.
+    location = /api/iiko/sync {
+        limit_req zone=auth burst=5 nodelay;
+        proxy_pass $app_upstream;
+        proxy_read_timeout 120s;
+    }
+}

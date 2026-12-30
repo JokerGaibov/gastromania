@@ -1,0 +1,28 @@
+# Дополнение для варианта «всё на одной ВМ»: Nginx и приложение входят в сеть
+# Docker, созданную официальным compose Supabase, и nginx начинает отдавать
+# API-домен. ЧЕРНОВИК, не запускался.
+#
+#   docker compose --env-file deploy/env/app.env \
+#     -f docker-compose.yml -f deploy/compose/single-vm.yml up -d --build
+#
+# Имя сети — <папка проекта Supabase>_default. Для каталога /opt/gastromania/
+# supabase это `supabase_default`; если назвали иначе, задайте SUPABASE_NETWORK.
+services:
+  nginx:
+    volumes:
+      - ./deploy/nginx/templates/api.conf.template:/etc/nginx/templates/api.conf.template:ro
+    networks:
+      - internal
+      - supabase
+
+  # Приложение видит базу и шлюз напрямую: так pg_cron/pg_net могут вызывать
+  # http://app:3000/api/iiko/sync внутри сети, без публичного DNS.
+  app:
+    networks:
+      - internal
+      - supabase
+
+networks:
+  supabase:
+    name: ${SUPABASE_NETWORK:-supabase_default}
+    external: true

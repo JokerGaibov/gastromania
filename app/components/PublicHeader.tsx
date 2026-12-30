@@ -32,6 +32,7 @@ function navLinksFor(variant: Variant) {
   return [
     { label: "Главная", href: variant === "overlay" ? "/" : "/" },
     { label: "О ресторане", href: homeAnchor("#story") },
+    { label: "Меню", href: "/menu" },
     { label: "Акции", href: "/promotions" },
     { label: "Доставка", href: "/delivery" },
   ];

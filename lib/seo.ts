@@ -18,7 +18,7 @@ export const SITE_DESCRIPTION =
 
 // Страницы, которые должны индексироваться. Используется и в sitemap.ts, и
 // в pageMetadata() — публичный путь объявляется в одном месте.
-export const INDEXABLE_PATHS = ["/", "/delivery", "/promotions", "/privacy"] as const;
+export const INDEXABLE_PATHS = ["/", "/menu", "/delivery", "/promotions", "/privacy"] as const;
 
 // Страница, которой не место в поиске (вход, регистрация, кабинет,
 // оформление заказа, админка). noindex + follow=false: ссылки с них

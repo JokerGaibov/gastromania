@@ -85,6 +85,21 @@ export type Database = {
           description: string | null
           id: string
           image_url: string | null
+          iiko_in_menu: boolean
+          iiko_key: string | null
+          iiko_measure_unit: string | null
+          iiko_menu_item_id: string | null
+          iiko_modifiers: Json | null
+          iiko_product_id: string | null
+          iiko_size_id: string | null
+          iiko_sku: string | null
+          iiko_stock_balance: number | null
+          iiko_stoplist_synced_at: string | null
+          iiko_stopped: boolean
+          iiko_synced_at: string | null
+          iiko_weight: number | null
+          site_hidden: boolean
+          source: string
           is_active: boolean
           name: string
           price: number
@@ -97,6 +112,21 @@ export type Database = {
           description?: string | null
           id?: string
           image_url?: string | null
+          iiko_in_menu?: boolean
+          iiko_key?: string | null
+          iiko_measure_unit?: string | null
+          iiko_menu_item_id?: string | null
+          iiko_modifiers?: Json | null
+          iiko_product_id?: string | null
+          iiko_size_id?: string | null
+          iiko_sku?: string | null
+          iiko_stock_balance?: number | null
+          iiko_stoplist_synced_at?: string | null
+          iiko_stopped?: boolean
+          iiko_synced_at?: string | null
+          iiko_weight?: number | null
+          site_hidden?: boolean
+          source?: string
           is_active?: boolean
           name: string
           price: number
@@ -109,10 +139,130 @@ export type Database = {
           description?: string | null
           id?: string
           image_url?: string | null
+          iiko_in_menu?: boolean
+          iiko_key?: string | null
+          iiko_measure_unit?: string | null
+          iiko_menu_item_id?: string | null
+          iiko_modifiers?: Json | null
+          iiko_product_id?: string | null
+          iiko_size_id?: string | null
+          iiko_sku?: string | null
+          iiko_stock_balance?: number | null
+          iiko_stoplist_synced_at?: string | null
+          iiko_stopped?: boolean
+          iiko_synced_at?: string | null
+          iiko_weight?: number | null
+          site_hidden?: boolean
+          source?: string
           is_active?: boolean
           name?: string
           price?: number
           sort_order?: number | null
+        }
+        Relationships: []
+      }
+      menu_categories: {
+        Row: {
+          created_at: string
+          id: string
+          iiko_group_id: string
+          is_in_menu: boolean
+          name: string
+          sort_order: number
+          synced_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          iiko_group_id: string
+          is_in_menu?: boolean
+          name: string
+          sort_order?: number
+          synced_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          iiko_group_id?: string
+          is_in_menu?: boolean
+          name?: string
+          sort_order?: number
+          synced_at?: string | null
+        }
+        Relationships: []
+      }
+      menu_item_categories: {
+        Row: {
+          category_id: string
+          menu_item_id: string
+          sort_order: number
+        }
+        Insert: {
+          category_id: string
+          menu_item_id: string
+          sort_order?: number
+        }
+        Update: {
+          category_id?: string
+          menu_item_id?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      menu_sync_runs: {
+        Row: {
+          added: number | null
+          categories: number | null
+          details: Json | null
+          error: string | null
+          finished_at: string | null
+          hidden: number | null
+          id: string
+          items_total: number | null
+          kind: string
+          restored: number | null
+          started_at: string
+          started_by: string | null
+          status: string
+          stopped: number | null
+          trigger: string
+          updated: number | null
+        }
+        Insert: {
+          added?: number | null
+          categories?: number | null
+          details?: Json | null
+          error?: string | null
+          finished_at?: string | null
+          hidden?: number | null
+          id?: string
+          items_total?: number | null
+          kind: string
+          restored?: number | null
+          started_at?: string
+          started_by?: string | null
+          status?: string
+          stopped?: number | null
+          trigger?: string
+          updated?: number | null
+        }
+        Update: {
+          added?: number | null
+          categories?: number | null
+          details?: Json | null
+          error?: string | null
+          finished_at?: string | null
+          hidden?: number | null
+          id?: string
+          items_total?: number | null
+          kind?: string
+          restored?: number | null
+          started_at?: string
+          started_by?: string | null
+          status?: string
+          stopped?: number | null
+          trigger?: string
+          updated?: number | null
         }
         Relationships: []
       }
@@ -419,6 +569,40 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_iiko_menu: {
+        Args: {
+          p_run_id: string
+          p_payload: Json
+          p_stopped?: Json | null
+          p_force?: boolean
+        }
+        Returns: Json
+      }
+      apply_iiko_stoplist: {
+        Args: { p_run_id: string; p_stopped: Json }
+        Returns: Json
+      }
+      finish_menu_sync: {
+        Args: {
+          p_run_id: string
+          p_status: string
+          p_error?: string | null
+          p_details?: Json | null
+        }
+        Returns: undefined
+      }
+      get_public_menu: {
+        Args: Record<string, never>
+        Returns: Json
+      }
+      start_menu_sync: {
+        Args: {
+          p_kind: string
+          p_trigger?: string
+          p_started_by?: string | null
+        }
+        Returns: string | null
+      }
       admin_update_order_items: {
         Args: {
           p_order_id: string

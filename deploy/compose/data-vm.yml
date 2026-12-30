@@ -1,0 +1,64 @@
+# Для варианта «две ВМ»: запускается на ВМ ДАННЫХ рядом с Supabase и отдаёт
+# только API-домен. Приложение на отдельной ВМ ходит на него по публичному
+# адресу. ЧЕРНОВИК, не запускался.
+#
+#   docker compose --env-file deploy/env/app.env -f deploy/compose/data-vm.yml up -d
+#
+# На ВМ данных порты Supabase (в т.ч. Postgres и Studio) наружу не открывать:
+# в группе безопасности и в файрволе остаются только 22 (с вашего IP), 80, 443.
+name: gastromania-data
+
+services:
+  nginx:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?задайте в deploy/env/app.env}
+      SUPABASE_GATEWAY_UPSTREAM: ${SUPABASE_GATEWAY_UPSTREAM:-kong:8000}
+    volumes:
+      - ../nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../nginx/templates/00-common.conf.template:/etc/nginx/templates/00-common.conf.template:ro
+      - ../nginx/templates/api.conf.template:/etc/nginx/templates/api.conf.template:ro
+      - letsencrypt:/etc/letsencrypt:ro
+      - certbot_webroot:/var/www/certbot:ro
+    command:
+      - /bin/sh
+      - -c
+      - 'while :; do sleep 6h & wait $${!}; nginx -s reload; done & exec nginx -g "daemon off;"'
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - supabase
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  certbot:
+    image: ${CERTBOT_IMAGE:-certbot/certbot:v3.3.0}
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done'
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - certbot_webroot:/var/www/certbot
+    networks:
+      - supabase
+
+volumes:
+  letsencrypt:
+  certbot_webroot:
+
+networks:
+  supabase:
+    name: ${SUPABASE_NETWORK:-supabase_default}
+    external: true
