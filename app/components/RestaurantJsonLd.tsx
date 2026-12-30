@@ -13,7 +13,7 @@ const restaurantJsonLd = {
   name: SITE_NAME,
   url: `${SITE_ORIGIN}/`,
   image: `${SITE_ORIGIN}/opengraph-image.png`,
-  telephone: "+79955552227",
+  telephone: "+79684570000",
   address: {
     "@type": "PostalAddress",
     streetAddress: "ул. 7-я Кожуховская, 9, ТРЦ «Мозаика», 3-й этаж",

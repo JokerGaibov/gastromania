@@ -32,10 +32,10 @@ export default function Footer() {
             <span className="label-refined text-[#F5F0E8]/40">ул. 7-я Кожуховская, 9</span>
             <span className="label-refined text-[#F5F0E8]/25">ТРЦ «Мозаика», 3-й этаж</span>
             <a
-              href="tel:+79955552227"
+              href="tel:+79684570000"
               className="label-refined text-[#8C7355]/70 hover:text-[#8C7355] transition-colors duration-300 mt-1"
             >
-              +7 995 555-22-27
+              +7 968 457-00-00
             </a>
           </div>
 

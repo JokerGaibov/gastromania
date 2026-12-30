@@ -202,8 +202,8 @@ export default async function PrivacyPage() {
                 <div className="text-[#0A0A0A]/70 text-[0.9375rem] leading-relaxed font-body space-y-1.5">
                   <p>По вопросам обработки персональных данных звоните:</p>
                   <p>
-                    <a href="tel:+79955552227" className="text-[#8C7355] underline underline-offset-2 hover:text-[#0A0A0A] transition-colors">
-                      +7 995 555-22-27
+                    <a href="tel:+79684570000" className="text-[#8C7355] underline underline-offset-2 hover:text-[#0A0A0A] transition-colors">
+                      +7 968 457-00-00
                     </a>
                   </p>
                 </div>

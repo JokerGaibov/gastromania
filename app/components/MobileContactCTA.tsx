@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 export default function MobileContactCTA() {
   return (
     <motion.a
-      href="tel:+79955552227"
+      href="tel:+79684570000"
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.6, delay: 1.2 }}

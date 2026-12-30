@@ -121,11 +121,11 @@ export default function Contact() {
             >
               <span className="label-refined text-[#8C7355] block mb-4">Телефон</span>
               <a
-                href="tel:+79955552227"
+                href="tel:+79684570000"
                 style={{ fontFamily: "var(--font-cormorant)", fontWeight: 300 }}
                 className="text-[#F5F0E8]/75 text-xl leading-relaxed hover:text-[#8C7355] transition-colors duration-300"
               >
-                +7 995 555-22-27
+                +7 968 457-00-00
               </a>
             </motion.div>
 

@@ -36,8 +36,8 @@ export default function GlobalError({
           </h1>
           <p style={{ color: "rgba(245,240,232,0.6)", fontFamily: "system-ui, sans-serif", fontSize: 14, lineHeight: 1.6 }}>
             Произошла непредвиденная ошибка. Попробуйте ещё раз или позвоните нам:{" "}
-            <a href="tel:+79955552227" style={{ color: "#F5F0E8", whiteSpace: "nowrap" }}>
-              +7 995 555-22-27
+            <a href="tel:+79684570000" style={{ color: "#F5F0E8", whiteSpace: "nowrap" }}>
+              +7 968 457-00-00
             </a>
             .
           </p>

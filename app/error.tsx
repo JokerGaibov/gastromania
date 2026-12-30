@@ -45,8 +45,8 @@ export default function Error({
           <p className="text-sm leading-relaxed text-[#F5F0E8]/60 mb-3" style={{ fontFamily: "var(--font-inter)" }}>
             Произошла непредвиденная ошибка. Попробуйте ещё раз, а если она повторится, вернитесь на главную
             или позвоните нам:{" "}
-            <a href="tel:+79955552227" className="text-[#F5F0E8] hover:text-[#8C7355] transition-colors duration-300 whitespace-nowrap">
-              +7 995 555-22-27
+            <a href="tel:+79684570000" className="text-[#F5F0E8] hover:text-[#8C7355] transition-colors duration-300 whitespace-nowrap">
+              +7 968 457-00-00
             </a>
             .
           </p>
