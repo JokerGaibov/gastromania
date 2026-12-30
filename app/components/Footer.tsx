@@ -23,14 +23,14 @@ export default function Footer() {
               style={{ fontFamily: "var(--font-inter)", fontWeight: 300, letterSpacing: "0.3em", fontSize: "0.5rem" }}
               className="text-[#8C7355]/60 uppercase mt-1"
             >
-              Москва · м. Дубровка
+              Москва · МЦК Дубровка
             </span>
           </div>
 
           {/* Center — location + phone (real, from the owner — 2026-09-12) */}
           <div className="flex flex-col items-center gap-1 text-center">
             <span className="label-refined text-[#F5F0E8]/40">ул. 7-я Кожуховская, 9</span>
-            <span className="label-refined text-[#F5F0E8]/25">ТЦ «Мозаика»</span>
+            <span className="label-refined text-[#F5F0E8]/25">ТРЦ «Мозаика», 3-й этаж</span>
             <a
               href="tel:+79955552227"
               className="label-refined text-[#8C7355]/70 hover:text-[#8C7355] transition-colors duration-300 mt-1"
@@ -62,7 +62,7 @@ export default function Footer() {
             style={{ fontFamily: "var(--font-cormorant)", fontWeight: 300, fontStyle: "italic", letterSpacing: "0.04em" }}
             className="text-[#F5F0E8]/18 text-sm"
           >
-            Где ремесло становится искусством.
+            Здесь будет ваш слоган.
           </span>
         </div>
       </div>

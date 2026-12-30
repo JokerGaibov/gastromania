@@ -154,7 +154,7 @@ export default function PublicHeader({
           style={{ fontFamily: "var(--font-inter)", fontWeight: 300, letterSpacing: "0.3em", fontSize: "0.5rem" }}
           className={`uppercase mt-0.5 transition-colors duration-700 ${overHero ? "text-[#C9AE86]" : "text-[#8C7355]"}`}
         >
-          Москва · м. Дубровка
+          Москва · МЦК Дубровка
         </span>
       </button>
 

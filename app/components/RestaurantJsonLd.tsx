@@ -16,7 +16,7 @@ const restaurantJsonLd = {
   telephone: "+79955552227",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "ул. 7-я Кожуховская, 9, ТЦ «Мозаика»",
+    streetAddress: "ул. 7-я Кожуховская, 9, ТРЦ «Мозаика», 3-й этаж",
     addressLocality: "Москва",
     addressCountry: "RU",
   },

@@ -69,7 +69,7 @@ export default function Hero() {
           >
             <div className="w-8 h-px bg-[#8C7355]" />
             <span className="label-refined text-[#8C7355]">
-              Москва · м. Дубровка
+              Москва · МЦК Дубровка
             </span>
           </motion.div>
 
@@ -81,7 +81,7 @@ export default function Hero() {
               transition={{ duration: 1.1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="heading-editorial text-[clamp(4rem,10vw,9rem)] text-[#F5F0E8] leading-none"
             >
-              Где
+              Здесь
             </motion.h1>
           </div>
           <div className="overflow-hidden mb-3">
@@ -91,7 +91,7 @@ export default function Hero() {
               transition={{ duration: 1.1, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
               className="heading-editorial italic text-[clamp(4rem,10vw,9rem)] text-[#8C7355] leading-none"
             >
-              Ремесло
+              будет ваш
             </motion.h1>
           </div>
           <div className="overflow-hidden">
@@ -101,7 +101,7 @@ export default function Hero() {
               transition={{ duration: 1.1, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="heading-editorial text-[clamp(4rem,10vw,9rem)] text-[#F5F0E8] leading-none"
             >
-              Становится Искусством
+              слоган
             </motion.h1>
           </div>
 
@@ -116,7 +116,7 @@ export default function Hero() {
               style={{ fontFamily: "var(--font-cormorant)", fontWeight: 300, letterSpacing: "0.02em" }}
               className="text-[#F5F0E8]/65 text-xl italic max-w-xs"
             >
-              Международная команда кухни. Восточная традиция в современной подаче.
+              Международная команда кухни. Соберите свой обед сами.
             </p>
             <div className="flex items-center gap-6">
               <MagneticButton>

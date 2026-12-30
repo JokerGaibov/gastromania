@@ -8,8 +8,8 @@ const ease = [0.25, 0.46, 0.45, 0.94] as [number, number, number, number];
 // Real advantages of the location — nothing here is invented, all three
 // come directly from the owner (2026-09-12).
 const advantages = [
-  { label: "Рядом с метро", detail: "Выход из м. Дубровка ведёт прямо к нам" },
-  { label: "Отдельный вход", detail: "Через трап, отдельно от ТЦ «Мозаика»" },
+  { label: "Рядом с МЦК", detail: "Выход с МЦК Дубровка ведёт прямо к нам" },
+  { label: "Отдельный вход", detail: "Через трап, отдельно от ТРЦ «Мозаика»" },
   { label: "Собственная парковка", detail: "Для гостей ресторана" },
 ];
 
@@ -75,8 +75,8 @@ export default function Contact() {
               style={{ fontFamily: "var(--font-cormorant)", fontWeight: 300, letterSpacing: "0.01em" }}
               className="text-[#F5F0E8]/50 text-xl italic leading-relaxed mt-12"
             >
-              Один из выходов метро «Дубровка» ведёт буквально к нашей двери — отдельный вход через трап,
-              без необходимости идти через торговый центр.
+              Один из выходов МЦК «Дубровка» ведёт буквально к нашей двери — отдельный вход через трап,
+              без необходимости идти через торгово-развлекательный центр.
             </motion.p>
 
             {/* Advantage badges */}
@@ -109,7 +109,7 @@ export default function Contact() {
               <span className="label-refined text-[#8C7355] block mb-4">Адрес</span>
               <p style={{ fontFamily: "var(--font-cormorant)", fontWeight: 300 }} className="text-[#F5F0E8]/75 text-xl leading-relaxed">
                 Москва, ул. 7-я Кожуховская, 9<br />
-                ТЦ «Мозаика»
+                ТРЦ «Мозаика», 3-й этаж
               </p>
             </motion.div>
 
@@ -135,9 +135,9 @@ export default function Contact() {
               transition={{ duration: 0.8, delay: 0.3, ease }}
               className="py-8 border-b border-[rgba(245,240,232,0.08)]"
             >
-              <span className="label-refined text-[#8C7355] block mb-4">Метро</span>
+              <span className="label-refined text-[#8C7355] block mb-4">Как добраться</span>
               <p style={{ fontFamily: "var(--font-cormorant)", fontWeight: 300 }} className="text-[#F5F0E8]/75 text-xl leading-relaxed">
-                Дубровка
+                МЦК Дубровка
               </p>
             </motion.div>
 
@@ -184,7 +184,7 @@ export default function Contact() {
             style={{ fontFamily: "var(--font-cormorant)", fontWeight: 300 }}
             className="absolute bottom-5 left-6 right-6 text-[#F5F0E8]/85 text-lg italic text-center sm:text-left"
           >
-            Москва, ул. 7-я Кожуховская, 9, ТЦ «Мозаика» · м. Дубровка
+            Москва, ул. 7-я Кожуховская, 9, ТРЦ «Мозаика», 3-й этаж · МЦК Дубровка
           </span>
         </motion.div>
       </div>

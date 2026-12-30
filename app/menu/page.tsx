@@ -10,7 +10,7 @@ import MenuCatalog from "./MenuCatalog";
 export const metadata: Metadata = pageMetadata({
   title: "Меню — Gastromania",
   description:
-    "Меню ресторана Gastromania у метро Дубровка: горячие блюда, мангал, салаты, супы, закуски и выпечка. Актуальные блюда и цены.",
+    "Меню ресторана Gastromania у МЦК Дубровка: горячие блюда, мангал, салаты, супы, закуски и выпечка. Актуальные блюда и цены.",
   path: "/menu",
 });
 

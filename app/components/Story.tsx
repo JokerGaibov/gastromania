@@ -109,7 +109,7 @@ export default function Story() {
                 style={{ fontFamily: "var(--font-cormorant)", fontWeight: 300, letterSpacing: "0.01em" }}
                 className="text-[#F5F0E8]/70 text-2xl italic leading-relaxed mb-8"
               >
-                &ldquo;Кухня без границ — там, где восточная традиция встречает современную подачу.&rdquo;
+                &ldquo;Кухня без границ — там, где опыт разных стран встречается в современной подаче.&rdquo;
               </p>
             </FadeUp>
             <FadeUp delay={0.2}>

@@ -8,7 +8,7 @@ import { getPublicNavState } from "@/lib/auth/publicNav";
 
 export const metadata: Metadata = pageMetadata({
   title: "Акции — Gastromania",
-  description: "Текущие акции и специальные предложения ресторана Gastromania у метро Дубровка.",
+  description: "Текущие акции и специальные предложения ресторана Gastromania у МЦК Дубровка.",
   path: "/promotions",
 });
 

@@ -10,7 +10,7 @@ const ease = [0.25, 0.46, 0.45, 0.94] as [number, number, number, number];
 // пока нет, поэтому карточки команды остаются текстовыми.
 const team = [
   {
-    name: "Рюстем Умидович",
+    name: "Рустам Умидович Гафуров",
     role: "Шеф-повар / помощник шефа",
     detail: "Работает вместе с Эргюном Даи",
   },
@@ -18,11 +18,6 @@ const team = [
     name: "Хайри Алпарслан",
     role: "Специалист по кебабам",
     detail: "Опыт работы с ресторанной сетью Kolcuoğlu",
-  },
-  {
-    name: "Абдулла Сезгин",
-    role: "Шеф-кондитер",
-    detail: "Десерты и пахлава · опыт работы в Турции и за рубежом",
   },
 ];
 
@@ -190,7 +185,7 @@ export default function Chef() {
             <span className="label-refined text-[#8C7355]">Команда кухни</span>
           </motion.div>
 
-          <div className="grid sm:grid-cols-3 gap-8 lg:gap-12 mb-20">
+          <div className="grid sm:grid-cols-2 gap-8 lg:gap-12 mb-20">
             {team.map((member, i) => (
               <motion.div
                 key={member.name}
@@ -215,7 +210,7 @@ export default function Chef() {
             style={{ fontFamily: "var(--font-cormorant)", fontWeight: 300 }}
             className="text-[#0A0A0A]/70 text-2xl lg:text-3xl italic text-center leading-snug"
           >
-            Международный опыт. Восточная традиция. Современная Gastromania.
+            Международный опыт. Современная Gastromania.
           </motion.p>
         </div>
       </div>
