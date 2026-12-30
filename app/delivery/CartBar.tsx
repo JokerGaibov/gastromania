@@ -43,7 +43,7 @@ export default function CartBar({ settings }: { settings: CartSettings }) {
   }
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#0A0A0A]/8 bg-white/95 backdrop-blur-md shadow-[0_-8px_24px_-8px_rgba(10,10,10,0.1)]">
+    <div data-bottom-float className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#0A0A0A]/8 bg-white/95 backdrop-blur-md shadow-[0_-8px_24px_-8px_rgba(10,10,10,0.1)]">
       {/* Раскрытый состав корзины */}
       {open && (
         <div className="max-w-screen-xl mx-auto px-6 sm:px-8 pt-5 max-h-[55vh] overflow-y-auto">

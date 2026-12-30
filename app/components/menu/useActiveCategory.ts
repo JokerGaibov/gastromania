@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { getStickyOffset } from "@/lib/stickyOffset";
 
 // Какая категория сейчас «текущая» при прокрутке: последняя, чей заголовок
-// уже поднялся выше THRESHOLD пикселей от верха окна (под липкую полосу
-// навигации). Считается по положению секций, а не через
+// уже поднялся выше границы от верха окна: высота закреплённой шапки и
+// панели категорий (getStickyOffset) плюс небольшой допуск. Считается по положению секций, а не через
 // IntersectionObserver: на длинной странице с сотней фото тот запаздывает.
-const THRESHOLD = 220;
+const TOLERANCE = 8;
 
 export function useActiveCategory(ids: string[], domPrefix: string, enabled = true) {
   const [activeId, setActiveId] = useState<string | null>(ids[0] ?? null);
@@ -18,6 +19,7 @@ export function useActiveCategory(ids: string[], domPrefix: string, enabled = tr
     const update = () => {
       frame = 0;
       let current = ids[0];
+      const threshold = getStickyOffset() + TOLERANCE;
       // Короткая последняя секция никогда не поднимется до отметки: страница
       // заканчивается раньше. У самого низа считаем активной последнюю.
       const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
@@ -28,7 +30,7 @@ export function useActiveCategory(ids: string[], domPrefix: string, enabled = tr
       for (const id of ids) {
         const el = document.getElementById(domPrefix + id);
         if (!el) continue;
-        if (el.getBoundingClientRect().top <= THRESHOLD) current = id;
+        if (el.getBoundingClientRect().top <= threshold) current = id;
         else break;
       }
       setActiveId(current);

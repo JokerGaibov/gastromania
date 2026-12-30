@@ -21,6 +21,10 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  /* Высота закреплённой шапки PublicHeader (h-20 = 5rem + рамка 1px). На ней
+     держатся липкие панели категорий и отступ при переходах по #якорям. */
+  --public-header-h: calc(5rem + 1px);
+  scroll-padding-top: var(--public-header-h);
 }
 
 body {

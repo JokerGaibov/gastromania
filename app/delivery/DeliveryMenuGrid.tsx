@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useCart } from "@/lib/cart/CartContext";
 import { smoothScrollTo } from "@/lib/motion";
+import { getStickyOffset } from "@/lib/stickyOffset";
 import { formatPrice, portionLabel, prettyCategoryName } from "@/lib/menu/format";
 import { PlusIcon, MinusIcon } from "../components/reservation/icons";
 import CategoryNav from "../components/menu/CategoryNav";
@@ -22,7 +23,6 @@ export type DeliveryMenuItem = {
 export type DeliveryMenuCategory = { id: string; name: string; items: DeliveryMenuItem[] };
 
 // Высота липкой навигации по категориям + запас.
-const STICKY_OFFSET = 140;
 
 function QuantityStepper({ menuItemId }: { menuItemId: string }) {
   const { items, updateQuantity } = useCart();
@@ -104,13 +104,13 @@ export default function DeliveryMenuGrid({ categories }: { categories: DeliveryM
   return (
     <div>
       {showNav && (
-        <div className="sticky top-0 z-30 -mx-8 lg:-mx-16 px-8 lg:px-16 py-3 mb-10 bg-[#F5F0E8]/92 backdrop-blur-md border-b border-[#0A0A0A]/8">
+        <div data-sticky-categories className="sticky top-[var(--public-header-h)] z-30 -mx-8 lg:-mx-16 px-8 lg:px-16 py-3 mb-10 bg-[#F5F0E8]/92 backdrop-blur-md border-b border-[#0A0A0A]/8">
           <CategoryNav
             items={categories.map((c) => ({ id: c.id, label: prettyCategoryName(c.name), count: c.items.length }))}
             activeId={activeId}
             onSelect={(id) => {
               setActiveId(id);
-              smoothScrollTo(`#dcat-${id}`, STICKY_OFFSET);
+              smoothScrollTo(`#dcat-${id}`, getStickyOffset());
             }}
           />
         </div>

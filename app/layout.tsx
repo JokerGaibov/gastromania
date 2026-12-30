@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Playfair_Display, Cormorant_Garamond, Inter } from "next/font/google";
 import MotionProvider from "./components/MotionProvider";
 import ScrollProgress from "./components/ScrollProgress";
+import BackToTop from "./components/BackToTop";
 import { CartProvider } from "@/lib/cart/CartContext";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/seo";
 import "./globals.css";
@@ -68,6 +69,7 @@ export default function RootLayout({
         <MotionProvider>
           <ScrollProgress />
           <CartProvider>{children}</CartProvider>
+          <BackToTop />
         </MotionProvider>
       </body>
     </html>

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { smoothScrollTo } from "@/lib/motion";
+import { getStickyOffset } from "@/lib/stickyOffset";
 import { formatPrice, normalizeSearch, portionLabel, prettyCategoryName } from "@/lib/menu/format";
 import type { PublicMenuCategory, PublicMenuItem } from "@/lib/menu/public";
 import CategoryNav from "../components/menu/CategoryNav";
@@ -11,7 +12,6 @@ import { useActiveCategory } from "../components/menu/useActiveCategory";
 
 // Высота липкой полосы навигации + запас, чтобы заголовок категории после
 // прокрутки не оказывался под ней.
-const STICKY_OFFSET = 150;
 
 function DishCard({ item, categoryId, priority }: { item: PublicMenuItem; categoryId: string; priority: boolean }) {
   const portion = portionLabel(item.weight, item.measure_unit);
@@ -72,12 +72,12 @@ export default function MenuCatalog({ categories }: { categories: PublicMenuCate
 
   const select = (id: string) => {
     setActiveId(id);
-    smoothScrollTo(`#cat-${id}`, STICKY_OFFSET);
+    smoothScrollTo(`#cat-${id}`, getStickyOffset());
   };
 
   return (
     <div>
-      <div className="sticky top-0 z-30 -mx-8 lg:-mx-16 px-8 lg:px-16 py-3 bg-[#F5F0E8]/92 backdrop-blur-md border-b border-[#0A0A0A]/8">
+      <div data-sticky-categories className="sticky top-[var(--public-header-h)] z-30 -mx-8 lg:-mx-16 px-8 lg:px-16 py-3 bg-[#F5F0E8]/92 backdrop-blur-md border-b border-[#0A0A0A]/8">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
           <div className="min-w-0 lg:flex-1">
             <CategoryNav
