@@ -52,3 +52,31 @@ create trigger reservations_telegram_notify
 after insert on public.reservations
 for each row
 execute function public.notify_telegram_on_reservation();
+
+-- === Уведомление об ОПЛАЧЕННОМ заказе (миграция 20261230100000_sberbank_payments) ===
+-- Та же причина, что и выше: в миграции зашиты адрес/ключ облачного проекта,
+-- здесь функция пересоздаётся для нового стека. Триггер из миграции остаётся.
+create or replace function public.notify_telegram_on_order_paid()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  perform net.http_post(
+    url := '__TELEGRAM_NOTIFY_URL__',
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'Authorization', 'Bearer __TELEGRAM_NOTIFY_JWT__'
+    ),
+    body := jsonb_build_object(
+      'type', 'UPDATE',
+      'table', TG_TABLE_NAME,
+      'schema', TG_TABLE_SCHEMA,
+      'record', to_jsonb(NEW),
+      'old_record', to_jsonb(OLD)
+    )
+  );
+  return NEW;
+end;
+$$;

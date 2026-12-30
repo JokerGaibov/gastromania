@@ -395,6 +395,8 @@ export type Database = {
           payment_method: string
           payment_status: string
           pending_balance_amount: number
+          refunded_amount: number
+          payment_method_choice: string | null
           profile_id: string | null
           provider_payment_id: string | null
           total_amount: number
@@ -416,6 +418,8 @@ export type Database = {
           payment_method?: string
           payment_status?: string
           pending_balance_amount?: number
+          refunded_amount?: number
+          payment_method_choice?: string | null
           profile_id?: string | null
           provider_payment_id?: string | null
           total_amount: number
@@ -437,6 +441,8 @@ export type Database = {
           payment_method?: string
           payment_status?: string
           pending_balance_amount?: number
+          refunded_amount?: number
+          payment_method_choice?: string | null
           profile_id?: string | null
           provider_payment_id?: string | null
           total_amount?: number

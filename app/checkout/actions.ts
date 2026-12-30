@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { grantOrderAccess } from "@/lib/payments/next-access";
 import { isRuPhoneComplete, isValidEmail } from "../components/reservation/utils";
 
 export type CheckoutItem = { menuItemId: string; quantity: number };
@@ -69,5 +70,7 @@ export async function submitOrder(input: SubmitOrderInput): Promise<SubmitOrderR
   // customer, see app/checkout/CheckoutForm.tsx), order_number is the
   // human-readable one shown everywhere in the UI.
   const result = data as { order_id: string; order_number: number };
+  // Подписанный токен доступа к оплате этого заказа (UUID сам по себе доступа не даёт).
+  await grantOrderAccess(result.order_id);
   return { ok: true, orderId: result.order_id, orderNumber: result.order_number };
 }

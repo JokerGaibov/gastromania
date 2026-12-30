@@ -4,6 +4,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { canAccessAdminPanel } from "@/lib/auth/roles";
 import OrderStatusControl from "./OrderStatusControl";
+import { getPaymentStore, paymentsConfig } from "@/lib/payments/runtime";
+import RefundControl from "./RefundControl";
 import PaymentStatusBadge from "./PaymentStatusBadge";
 import OrderEditor from "./OrderEditor";
 import OrderRevisionHistory, { type OrderRevision, type RevisionItemSnapshot } from "./OrderRevisionHistory";
@@ -62,10 +64,20 @@ export default async function AdminOrdersPage({
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   if (!canAccessAdminPanel(profile?.role)) redirect("/admin");
 
+  // Возврат показываем, только если онлайн-оплата настроена (иначе возвращать нечем).
+  let paymentsOn = false;
+  let attention: { order_id: string; order_number: number; reason: string; text: string }[] = [];
+  try {
+    paymentsOn = paymentsConfig().provider !== "off";
+    if (paymentsOn) attention = await getPaymentStore().attentionList();
+  } catch {
+    paymentsOn = false;
+  }
+
   let query = supabase
     .from("orders")
     .select(
-      "id, order_number, created_at, guest_name, guest_phone, guest_email, delivery_address, comment, total_amount, delivery_fee, order_status, payment_status, paid_at, paid_amount, pending_balance_amount, order_items(id, menu_item_id, name, unit_price, quantity, subtotal)"
+      "id, order_number, created_at, guest_name, guest_phone, guest_email, delivery_address, comment, total_amount, delivery_fee, order_status, payment_status, paid_at, paid_amount, refunded_amount, pending_balance_amount, order_items(id, menu_item_id, name, unit_price, quantity, subtotal)"
     )
     .order("created_at", { ascending: false });
 
@@ -131,6 +143,21 @@ export default async function AdminOrdersPage({
           Заказы
         </h1>
       </div>
+
+      {attention.length > 0 && (
+        <div role="alert" className="mb-8 rounded-[16px] border border-[#B3564A]/30 bg-[#B3564A]/6 px-5 py-4">
+          <p className="label-refined text-[#B3564A] mb-2" style={{ fontSize: "0.6875rem" }}>
+            Платежи, требующие решения: {attention.length}
+          </p>
+          <ul className="text-sm font-body text-[#0A0A0A]/75 flex flex-col gap-1">
+            {attention.map((a, i) => (
+              <li key={`${a.order_id}-${a.reason}-${i}`}>
+                Заказ #{a.order_number}: {a.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-2 mb-8">
         {FILTERS.map((f) => (
@@ -267,6 +294,14 @@ export default async function AdminOrdersPage({
                     </div>
                   )}
                 </div>
+
+                {paymentsOn && isPaid && (
+                  <RefundControl
+                    orderId={order.id}
+                    paidRub={Number(order.paid_amount ?? order.total_amount)}
+                    refundedRub={Number(order.refunded_amount ?? 0)}
+                  />
+                )}
 
                 {editable ? (
                   <div className="mt-4 pt-3 border-t border-[#0A0A0A]/8">

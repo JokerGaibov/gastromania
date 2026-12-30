@@ -53,6 +53,7 @@ export default function CheckoutForm({
   // Only the human-readable order_number is shown to the customer —
   // orders.id (UUID) stays an internal identifier, never surfaced here.
   const [orderNumber, setOrderNumber] = useState<number | null>(null);
+  const [orderId, setOrderId] = useState<string | null>(null);
 
   // Display only — the actual total is computed server-side in
   // create_order() from live menu_items/delivery_settings. This preview
@@ -108,6 +109,7 @@ export default function CheckoutForm({
       }
 
       setOrderNumber(result.orderNumber);
+      setOrderId(result.orderId);
       cart.clear();
       setStatus("success");
     } catch (err) {
@@ -133,10 +135,18 @@ export default function CheckoutForm({
         <p className="text-[#8C7355] font-body text-2xl mb-8">#{orderNumber}</p>
         <div className="rounded-[14px] bg-[#F5F0E8] px-5 py-4 mb-8 text-left">
           <p className="text-[#0A0A0A]/70 text-sm font-body leading-relaxed">
-            Для завершения оформления требуется онлайн-оплата. Мы свяжемся с вами, как только оплата будет
-            доступна для этого заказа.
+            Для завершения оформления требуется онлайн-оплата: СБП, SberPay или банковской картой.
           </p>
         </div>
+        {orderId && (
+          <button
+            type="button"
+            onClick={() => router.push(`/checkout/payment/${orderId}`)}
+            className="btn-primary w-full mb-6 py-4 rounded-full bg-[#0A0A0A] text-[#F5F0E8] label-refined"
+          >
+            Перейти к оплате
+          </button>
+        )}
         <button
           type="button"
           onClick={() => router.push("/")}

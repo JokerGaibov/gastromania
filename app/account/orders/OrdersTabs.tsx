@@ -271,6 +271,16 @@ function OrderCard({ order, isHistory }: { order: AccountOrder; isHistory: boole
           </button>
         )}
 
+        {order.order_status !== "cancelled" && (order.payment_status === "pending" || order.payment_status === "failed") && (
+          <Link
+            href={`/checkout/payment/${order.id}`}
+            className="label-refined text-[#8C7355] hover:text-[#0A0A0A] transition-colors duration-300"
+            style={{ fontSize: "0.625rem" }}
+          >
+            Оплатить
+          </Link>
+        )}
+
         {canSelfCancel && <CancelOrderButton orderId={order.id} orderNumber={order.order_number} />}
       </div>
     </div>

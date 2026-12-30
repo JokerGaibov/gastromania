@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:iiko": "node --test lib/iiko/normalize.test.ts",
+    "test:payments": "node --test lib/payments/payments.test.ts",
     "iiko:dry-run": "node --env-file=.env.local scripts/iiko-dry-run.ts"
   },
   "dependencies": {
@@ -19,6 +20,7 @@
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
